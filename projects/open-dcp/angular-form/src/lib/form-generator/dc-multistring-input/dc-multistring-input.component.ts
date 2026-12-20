@@ -4,13 +4,14 @@ import {AbstractControl, FormControl, ReactiveFormsModule, UntypedFormControl} f
 import {COMMA, ENTER} from "@angular/cdk/keycodes";
 import {MatChipEditedEvent, MatChipGrid, MatChipInput, MatChipInputEvent, MatChipRemove, MatChipRow} from "@angular/material/chips";
 import {DcFormGeneratorErrorComponent} from "../dc-form-generator-error/dc-form-generator-error.component";
-import {TranslateModule} from "@ngx-translate/core";
+import {OdcpTranslatePipe} from "@open-dcp/angular-basic-components";
 import {MatError, MatFormField, MatLabel} from "@angular/material/form-field";
 import {MatInput} from "@angular/material/input";
 import {MatIcon} from "@angular/material/icon";
 import {NgFor, NgIf} from "@angular/common";
 import {ConditionsClass} from "../helpers/Conditions.class";
 import {DcHttp} from "@open-dcp/angular-services";
+import { DcFormGeneratorDescriptionComponent } from '../dc-fg-description/dc-form-generator-description.component';
 
 @Component({
   selector: 'odcp-fg-multistring-input',
@@ -21,7 +22,8 @@ import {DcHttp} from "@open-dcp/angular-services";
     ReactiveFormsModule,
     MatChipInput,
     DcFormGeneratorErrorComponent,
-    TranslateModule,
+    DcFormGeneratorDescriptionComponent,
+    OdcpTranslatePipe,
     MatChipRow,
     MatChipGrid,
     MatChipRemove,

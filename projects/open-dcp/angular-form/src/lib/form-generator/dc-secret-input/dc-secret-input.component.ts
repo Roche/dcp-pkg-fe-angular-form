@@ -3,11 +3,12 @@ import { FormGeneratorElModel} from "../form-generator.model";
 import {AbstractControl, ReactiveFormsModule, UntypedFormControl} from "@angular/forms";
 import {ConditionsClass} from "../helpers/Conditions.class";
 import {MatError, MatFormField, MatLabel} from "@angular/material/form-field";
-import {TranslateModule} from "@ngx-translate/core";
+import {OdcpTranslatePipe} from "@open-dcp/angular-basic-components";
 import {MatInput} from "@angular/material/input";
 import {DcFormGeneratorErrorComponent} from "../dc-form-generator-error/dc-form-generator-error.component";
 import {NgIf} from "@angular/common";
 import {DcHttp} from "@open-dcp/angular-services";
+import { DcFormGeneratorDescriptionComponent } from '../dc-fg-description/dc-form-generator-description.component';
 
 @Component({
   selector: 'odcp-secret-input',
@@ -17,11 +18,12 @@ import {DcHttp} from "@open-dcp/angular-services";
   imports: [
     MatFormField,
     MatLabel,
-    TranslateModule,
+    OdcpTranslatePipe,
     MatInput,
     ReactiveFormsModule,
     MatError,
     DcFormGeneratorErrorComponent,
+    DcFormGeneratorDescriptionComponent,
     NgIf
   ]
 })

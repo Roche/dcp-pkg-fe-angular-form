@@ -11,8 +11,9 @@ import {DcFormGeneratorErrorComponent} from "../dc-form-generator-error/dc-form-
 import {debounceTime, distinctUntilChanged, takeUntil} from "rxjs/operators";
 import {JsonPipe, NgIf} from "@angular/common";
 import {DataLoadingWatcherService} from "../helpers/DataLoadingWatcher.service";
-import { TranslateModule } from '@ngx-translate/core';
+import {OdcpTranslatePipe} from '@open-dcp/angular-basic-components';
 import {DcHttp} from "@open-dcp/angular-services";
+import { DcFormGeneratorDescriptionComponent } from '../dc-fg-description/dc-form-generator-description.component';
 
 @Component({
   selector: 'odcp-fg-multiselect',
@@ -27,6 +28,7 @@ import {DcHttp} from "@open-dcp/angular-services";
     MatInput,
     ReactiveFormsModule,
     DcFormGeneratorErrorComponent,
+    DcFormGeneratorDescriptionComponent,
     MatLabel,
     MatOptgroup,
     MatError,
@@ -35,7 +37,7 @@ import {DcHttp} from "@open-dcp/angular-services";
     MatChipRemove,
     NgIf,
     JsonPipe,
-    TranslateModule
+    OdcpTranslatePipe
   ],
   encapsulation: ViewEncapsulation.None
 })

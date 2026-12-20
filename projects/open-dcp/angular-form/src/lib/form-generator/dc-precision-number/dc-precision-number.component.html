@@ -1,5 +1,11 @@
-<mat-form-field class="full-width" [class.has-description]="!!formEl.Description" *ngIf="showElement">
-  <mat-label>{{ formEl.Description ? '' : formEl.Label ? (formEl.Label | translate) : '' }}</mat-label>
+<odcp-fg-description [formEl]="formEl" [control]="precisionControl" *ngIf="showElement">
+</odcp-fg-description>
+<mat-form-field class="full-width" 
+                [class.has-description]="!!formEl.Description" 
+                *ngIf="showElement">
+  <mat-label *ngIf="!formEl.Description && formEl.Label">
+    {{ formEl.Label | odcpTranslate }}
+  </mat-label>
   <input matInput
          type="text"
          inputmode="decimal"

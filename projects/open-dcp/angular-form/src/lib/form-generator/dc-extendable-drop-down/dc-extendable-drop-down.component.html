@@ -1,8 +1,11 @@
 @if (comboBoxControl && showElement) {
+  <odcp-fg-description [formEl]="formEl" [control]="comboBoxControl"></odcp-fg-description>
   <mat-form-field class="full-width" [class.has-description]="!!formEl.Description">
-    <mat-label>
-      {{ formEl.Description ? '' : (formEl.Label ? (formEl.Label | translate) : '') }}
-    </mat-label>
+    @if (!formEl.Description && formEl.Label) {
+      <mat-label>
+        {{ formEl.Label | odcpTranslate }}
+      </mat-label>
+    }
 
     <input type="text"
            matInput

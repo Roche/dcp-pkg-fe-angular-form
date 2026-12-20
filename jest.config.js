@@ -24,7 +24,7 @@ module.exports = {
     '^@open-dcp/services$': '<rootDir>/projects/open-dcp/angular-form/node_modules/@open-dcp/services/dist/index.js',
   },
   transformIgnorePatterns: [
-    'node_modules/(?!.*\\.mjs$|@angular|@open-dcp|ngx-permissions)',
+    'node_modules/(?!.*\\.mjs$|@angular|@open-dcp|lodash-es|ngx-permissions)',
   ],
 };
 

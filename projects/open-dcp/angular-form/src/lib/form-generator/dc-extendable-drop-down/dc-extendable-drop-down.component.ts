@@ -9,20 +9,21 @@ import {AbstractControl, ReactiveFormsModule, UntypedFormControl, ValidatorFn} f
 import {takeUntil} from "rxjs/operators";
 import {DataLoaderClass} from "../helpers/DataLoader.class";
 import {DataLoadingWatcherService} from "../helpers/DataLoadingWatcher.service";
-import {TranslateModule} from "@ngx-translate/core";
+import {OdcpTranslatePipe} from "@open-dcp/angular-basic-components";
 import {MatError, MatFormField, MatLabel} from "@angular/material/form-field";
 import {MatInput} from "@angular/material/input";
 import {MatAutocomplete, MatAutocompleteTrigger, MatOptgroup} from "@angular/material/autocomplete";
 import {MatOption} from "@angular/material/core";
 import {DcFormGeneratorErrorComponent} from "../dc-form-generator-error/dc-form-generator-error.component";
 import {DcHttp} from "@open-dcp/angular-services";
+import { DcFormGeneratorDescriptionComponent } from '../dc-fg-description/dc-form-generator-description.component';
 
 @Component({
   selector: 'odcp-fg-extendable-drop-down',
   standalone: true,
   templateUrl: './dc-extendable-drop-down.component.html',
   imports: [
-    TranslateModule,
+    OdcpTranslatePipe,
     MatLabel,
     MatFormField,
     MatInput,
@@ -30,6 +31,7 @@ import {DcHttp} from "@open-dcp/angular-services";
     MatOption,
     MatError,
     DcFormGeneratorErrorComponent,
+    DcFormGeneratorDescriptionComponent,
     MatAutocompleteTrigger,
     ReactiveFormsModule,
     MatOptgroup

@@ -1,0 +1,18 @@
+<div *ngIf="showToogleSwitch" class="odcp-user-disable-field">
+  <mat-slide-toggle [checked]="isDisabledByDefault || disabledByUser"
+                    [disabled]="isDisabledByDefault" 
+                    (change)="onToggle($event)">
+  {{(isDisabledByDefault || disabledByUser 
+      ? 'FORM_GENERATOR.FIELD_ACTION.REPORT_ONLY' 
+      : 'FORM_GENERATOR.FIELD_ACTION.EVALUATE') | odcpTranslate }}
+  </mat-slide-toggle>
+</div>
+<ng-container *ngIf="formEl.Description">
+  <p class="odcp-title">
+    {{formEl.Label}}{{ fieldRequired ? ' *' : '' }}
+  </p>
+  <p class="odcp-hint-container">
+    <odcp-form-generator-hint [description]="formEl.Description">
+    </odcp-form-generator-hint>
+  </p>
+</ng-container>

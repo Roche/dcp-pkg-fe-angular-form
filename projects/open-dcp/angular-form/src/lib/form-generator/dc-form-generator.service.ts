@@ -9,7 +9,7 @@ import {
   DefaultValueModel
 } from "./form-generator.model";
 import {inject, Injectable, Type} from "@angular/core";
-import * as _ from 'underscore';
+import {groupBy, isEqual} from 'lodash-es';
 import {
   AbstractControl,
   UntypedFormArray,
@@ -78,9 +78,6 @@ export class ODCPFormGeneratorService {
   ) {}
 
   addGroupEl(el: FormGeneratorElModel, form: UntypedFormGroup, defaultValues: any = {}) {
-    if (el.FieldType === FieldTypeEnum.Description) {
-      return;
-    }
     form.addControl(el.Name, this.generateField(el, defaultValues, form));
   }
   private generateField(el: FormGeneratorElModel, defaultValues: any = {}, form: UntypedFormGroup): AbstractControl {
@@ -310,7 +307,7 @@ export class ODCPFormGeneratorService {
     if (typeof a !== 'object' || typeof b !== 'object') {
       return false;
     }
-    return _.isEqual(a, b);
+    return isEqual(a, b);
   };
 
   /**
@@ -359,11 +356,6 @@ export class ODCPFormGeneratorService {
     url = url?.indexOf('http') >= 0 ? url : `${this.http.gatewayModuleUrl('')}${url}`;
 
     return this.http.get(url) as Observable<FieldOptionModel[] | DefaultValueModel> ;
-  }
-
-  getTableData(url: string): Observable<TableModel> {
-    url = url?.indexOf('http') >= 0 ? url : `${this.http.gatewayModuleUrl('')}${url}`;
-    return this.http.get(url) as Observable<TableModel>;
   }
 
   parseDropdownValue(value: any) {
@@ -415,7 +407,7 @@ export class ODCPFormGeneratorService {
   }
 
   private groupByCategory(fieldOptionModels: FieldOptionModel[]) {
-    const groupedResult = _.groupBy(fieldOptionModels, (el: FieldOptionModel) => { return el.Category || 'No Category'; });
+    const groupedResult = groupBy(fieldOptionModels, (el: FieldOptionModel) => { return el.Category || 'No Category'; });
     const result: GroupResult[] = Object.entries(groupedResult).reduce((acc: GroupResult[], el) => {
       return [...acc, {name: el[0], options: el[1]}];
     }, []);

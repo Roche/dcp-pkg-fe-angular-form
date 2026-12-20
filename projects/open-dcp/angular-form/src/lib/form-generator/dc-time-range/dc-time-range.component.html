@@ -1,7 +1,12 @@
+<odcp-fg-description [formEl]="formEl" [control]="formControl" *ngIf="showElement">
+</odcp-fg-description>
 <div class="full-width custom-date-picker" *ngIf="showElement">
-  <dcp-time-range [placeholder]=" formEl.Label ? (formEl.Label | translate) : ''" *ngIf="timeRange"
-    [language]="language$ | async" [timezone]="(timeZone$ | async) || 'UTC'" [timeRange]="timeRange"
-    (timeRangeChange)="timeRangeSelected($event)">
+  <dcp-time-range [placeholder]=" formEl.Label ? (formEl.Label | odcpTranslate) : ''" 
+                  *ngIf="timeRange"
+                  [language]="language$ | async" 
+                  [timezone]="(timeZone$ | async) || 'UTC'" 
+                  [timeRange]="timeRange"
+                  (timeRangeChange)="timeRangeSelected($event)">
   </dcp-time-range>
   <mat-error>
     <odcp-form-generator-error [control]="formControl"></odcp-form-generator-error>

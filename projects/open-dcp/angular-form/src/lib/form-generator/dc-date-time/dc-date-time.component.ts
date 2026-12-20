@@ -2,7 +2,9 @@ import {AsyncPipe, NgIf} from "@angular/common";
 import {
   Component,
   CUSTOM_ELEMENTS_SCHEMA,
+  inject,
   Input,
+  NgZone,
   OnChanges,
   OnDestroy,
   OnInit, SimpleChanges,
@@ -10,16 +12,17 @@ import {
 } from '@angular/core';
 import { AbstractControl, ReactiveFormsModule, UntypedFormControl } from "@angular/forms";
 import { MatInput, MatLabel } from "@angular/material/input";
-import { TranslateModule } from '@ngx-translate/core';
+import {OdcpTranslatePipe} from '@open-dcp/angular-basic-components';
 import { uiStore } from '@open-dcp/services';
 import { BehaviorSubject, takeUntil } from "rxjs";
 import moment from 'moment';
 import { DcFormGeneratorErrorComponent } from "../dc-form-generator-error/dc-form-generator-error.component";
 import { FormGeneratorElModel } from "../form-generator.model";
-import {MatError} from "@angular/material/form-field";
+import {MatError, MatFormField} from "@angular/material/form-field";
 import {DataLoadingWatcherService} from "../helpers/DataLoadingWatcher.service";
 import {DataLoaderClass} from "../helpers/DataLoader.class";
 import {DcHttp} from "@open-dcp/angular-services";
+import { DcFormGeneratorDescriptionComponent } from "../dc-fg-description/dc-form-generator-description.component";
 
 @Component({
   selector: 'odcp-fg-date-time',
@@ -27,9 +30,11 @@ import {DcHttp} from "@open-dcp/angular-services";
   templateUrl: './dc-date-time.component.html',
   imports: [
     DcFormGeneratorErrorComponent,
+    DcFormGeneratorDescriptionComponent,
     AsyncPipe,
-    TranslateModule,
+    OdcpTranslatePipe,
     ReactiveFormsModule,
+    MatFormField,
     MatInput,
     MatLabel,
     MatError,
@@ -39,6 +44,9 @@ import {DcHttp} from "@open-dcp/angular-services";
   encapsulation: ViewEncapsulation.None
 })
 export class DcDateTimeComponent extends DataLoaderClass implements OnInit, OnDestroy, OnChanges {
+  // uiStore notifies outside Angular's zone; run the updates inside it so the UI detects them.
+  private readonly ngZone = inject(NgZone);
+
 
   @Input({ required: true }) override formEl!: FormGeneratorElModel;
 
@@ -67,9 +75,11 @@ export class DcDateTimeComponent extends DataLoaderClass implements OnInit, OnDe
   override ngOnInit() {
     super.ngOnInit();
     this.uiUnsubscribe = uiStore.subscribe(state => {
-      this.timeZoneBs$.next(state.site.timeZone || '');
-      this.isLoadingBs$.next(Object.keys(state.loading).length > 0);
-      this.languageBs$.next(state.language);
+      this.ngZone.run(() => {
+        this.timeZoneBs$.next(state.site.timeZone || '');
+        this.isLoadingBs$.next(Object.keys(state.loading).length > 0);
+        this.languageBs$.next(state.language);
+      });
     });
 
     if (this.control.disabled) {

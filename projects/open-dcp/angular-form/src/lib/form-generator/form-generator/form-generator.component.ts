@@ -13,9 +13,10 @@ import {
   SimpleChanges
 } from '@angular/core';
 import {AbstractControl, ReactiveFormsModule, UntypedFormArray, UntypedFormGroup} from "@angular/forms";
-import {TranslateModule, TranslateService} from "@ngx-translate/core";
+import {TranslateService} from "@ngx-translate/core";
+import {OdcpTranslatePipe} from "@open-dcp/angular-basic-components";
 import {Subscription} from "rxjs";
-import * as _ from 'underscore';
+import {isEqual} from 'lodash-es';
 import {ODCPFormGeneratorService} from "../dc-form-generator.service";
 import {FieldTypeEnum, FormGeneratorElModel} from "../form-generator.model";
 import {RemoveHost} from "@open-dcp/angular-services";
@@ -90,7 +91,7 @@ export * from "../form-generator.model";
     CommonModule,
     ReactiveFormsModule,
     NgClass,
-    TranslateModule
+    OdcpTranslatePipe
   ],
   providers: [TranslateService],
   templateUrl: './form-generator.component.html',
@@ -183,7 +184,11 @@ export class FormGeneratorComponent extends RemoveHost implements OnChanges, Aft
         },
         "META_INFORMATION": "Meta Information",
         "SELECT_ALL": "Select ALL",
-        "NO_DATA_AVAILABLE": "No data available"
+        "NO_DATA_AVAILABLE": "No data available",
+        "FIELD_ACTION": {
+          "REPORT_ONLY": "Report only",
+          "EVALUATE": "Evaluate"
+        }
       }
     }, true);
 
@@ -204,7 +209,11 @@ export class FormGeneratorComponent extends RemoveHost implements OnChanges, Aft
         },
         "META_INFORMATION": "Metainformationen",
         "SELECT_ALL": "Select ALL",
-        "NO_DATA_AVAILABLE": "Keine Daten vorhanden"
+        "NO_DATA_AVAILABLE": "Keine Daten vorhanden",
+        "FIELD_ACTION": {
+          "REPORT_ONLY": "Bericht",
+          "EVALUATE": "Auswertung"
+        }
       }
     }, true);
   }
@@ -268,7 +277,6 @@ export class FormGeneratorComponent extends RemoveHost implements OnChanges, Aft
       if (this.disabled) {
         this.disableForm();
       }
-      this.createDescriptions();
       this.showForm = true;
     } else {
       this.removeOldControls();
@@ -286,7 +294,7 @@ export class FormGeneratorComponent extends RemoveHost implements OnChanges, Aft
       const statusChanged = orginated === 'statusChanges' && this.form.status !== this.formCopy.status
       this.syncValidators(this.formCopy, mainForm);
       const copyValue = this.formCopy.getRawValue();
-      if (!statusChanged && this.lastEmitedValue && _.isEqual(this.lastEmitedValue, copyValue)) {
+      if (!statusChanged && this.lastEmitedValue && isEqual(this.lastEmitedValue, copyValue)) {
         this.form.patchValue(copyValue, {emitEvent: false});
         return;
       }
@@ -314,7 +322,7 @@ export class FormGeneratorComponent extends RemoveHost implements OnChanges, Aft
       this.form.valueChanges.subscribe(() => {
         const copyValue = this.formCopy.getRawValue();
         const formValue = this.form.getRawValue();
-        if (_.isEqual(formValue, copyValue)) {
+        if (isEqual(formValue, copyValue)) {
           return;
         }
         this.formCopy.enable({emitEvent: false});
@@ -365,27 +373,7 @@ export class FormGeneratorComponent extends RemoveHost implements OnChanges, Aft
     return Object.keys(changes).length === 1
       && Object.keys(changes)[0] === 'defaultValues'
       && !changes['defaultValues'].firstChange
-      && _.isEqual(changes['defaultValues'].previousValue, changes['defaultValues'].currentValue)
-  }
-
-  private createDescriptionForField(elements: FormGeneratorElModel[]) {
-    for (let i = 0; i < elements.length; i++) {
-      const el = elements[i];
-      if (el.Description && el.FieldType !== FieldTypeEnum.Description && (i === 0 || elements[i - 1].Name !== el.Name)) {
-        elements.splice(i, 0, {...el, FieldType: FieldTypeEnum.Description});
-        i++;
-      }
-      if (el.Children && el.Children.length > 0) {
-        this.createDescriptionForField(el.Children);
-      }
-    }
-  }
-
-  private createDescriptions() {
-    if (this.formGeneratorSettings.length > 0) {
-      // Check if description is present in child components and create control for description in child
-      this.createDescriptionForField(this.formGeneratorSettings);
-    }
+      && isEqual(changes['defaultValues'].previousValue, changes['defaultValues'].currentValue)
   }
 
   /**

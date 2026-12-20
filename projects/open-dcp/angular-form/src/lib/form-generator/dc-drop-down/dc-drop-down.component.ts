@@ -13,12 +13,13 @@ import {MatIcon} from "@angular/material/icon";
 import {MatOptgroup, MatOption} from "@angular/material/autocomplete";
 import {MatError, MatFormField, MatLabel} from "@angular/material/form-field";
 import {MatSelect} from "@angular/material/select";
-import {TranslateModule} from "@ngx-translate/core";
+import {OdcpTranslatePipe} from "@open-dcp/angular-basic-components";
 import {MatInput} from "@angular/material/input";
 import {MatIconButton} from "@angular/material/button";
 import {CommonModule, NgIf} from "@angular/common";
 import {DataLoadingWatcherService} from "../helpers/DataLoadingWatcher.service";
 import {DcHttp} from "@open-dcp/angular-services";
+import { DcFormGeneratorDescriptionComponent } from '../dc-fg-description/dc-form-generator-description.component';
 
 @Component({
   selector: 'odcp-fg-drop-down',
@@ -28,11 +29,12 @@ import {DcHttp} from "@open-dcp/angular-services";
   imports: [
     CommonModule,
     DcFormGeneratorErrorComponent,
+    DcFormGeneratorDescriptionComponent,
     MatIcon,
     MatOption,
     MatFormField,
     MatSelect,
-    TranslateModule,
+    OdcpTranslatePipe,
     ReactiveFormsModule,
     MatInput,
     MatIconButton,

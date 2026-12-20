@@ -3,7 +3,7 @@ import {FormGeneratorElModel, FormGeneratorValidationEnum} from "../form-generat
 import {AbstractControl, ReactiveFormsModule, UntypedFormControl, Validators} from "@angular/forms";
 import {takeUntil} from "rxjs/operators";
 import {MatError, MatFormField, MatLabel} from "@angular/material/form-field";
-import {TranslateModule} from "@ngx-translate/core";
+import {OdcpTranslatePipe} from "@open-dcp/angular-basic-components";
 import {MatInput} from "@angular/material/input";
 import {DcFormGeneratorErrorComponent} from "../dc-form-generator-error/dc-form-generator-error.component";
 import {NgIf} from "@angular/common";
@@ -15,6 +15,7 @@ import {
 import {DataLoaderClass} from "../helpers/DataLoader.class";
 import {DataLoadingWatcherService} from "../helpers/DataLoadingWatcher.service";
 import {DcHttp} from "@open-dcp/angular-services";
+import { DcFormGeneratorDescriptionComponent } from '../dc-fg-description/dc-form-generator-description.component';
 
 interface PrecisionNumber {
   RawValue: string,
@@ -27,9 +28,10 @@ interface PrecisionNumber {
   imports: [
     MatFormField,
     MatLabel,
-    TranslateModule,
+    OdcpTranslatePipe,
     MatInput,
     DcFormGeneratorErrorComponent,
+    DcFormGeneratorDescriptionComponent,
     ReactiveFormsModule,
     NumericInputValidation,
     MatError,

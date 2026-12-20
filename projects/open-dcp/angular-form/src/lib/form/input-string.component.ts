@@ -6,7 +6,7 @@ import {MatInput} from '@angular/material/input';
 import {OnDestroySubject} from '@open-dcp/angular-services';
 import {takeUntil} from 'rxjs/operators';
 import {FormValidationErrorComponent} from './form-validation-error.component';
-import {TranslateModule} from '@ngx-translate/core';
+import {OdcpTranslatePipe} from '@open-dcp/angular-basic-components';
 
 /**
  * Form-layer single-line text input component.
@@ -27,11 +27,11 @@ import {TranslateModule} from '@ngx-translate/core';
     MatInput,
     MatError,
     FormValidationErrorComponent,
-    TranslateModule
+    OdcpTranslatePipe
   ],
   template: `
     <mat-form-field class="full-width">
-      <mat-label *ngIf="label">{{ label | translate }}</mat-label>
+      <mat-label *ngIf="label">{{ label | odcpTranslate }}</mat-label>
       <input
         matInput
         [formControl]="control"

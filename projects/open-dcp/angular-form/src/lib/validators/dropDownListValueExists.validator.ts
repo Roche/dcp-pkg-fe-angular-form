@@ -1,5 +1,5 @@
 import {AbstractControl, UntypedFormArray, ValidationErrors, ValidatorFn} from '@angular/forms';
-import * as _ from 'underscore';
+import {isEqual} from 'lodash-es';
 
 export function DropDownListValueExistsValidator(values: UntypedFormArray | any[]): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
@@ -8,7 +8,7 @@ export function DropDownListValueExistsValidator(values: UntypedFormArray | any[
       const existing: any[] = values instanceof UntypedFormArray
         ? values.value.map((el: any) => el.value)
         : values;
-      return existing.some(el => el === newOption || _.isEqual(el, newOption))
+      return existing.some(el => el === newOption || isEqual(el, newOption))
         ? { exists: true }
         : null;
     }

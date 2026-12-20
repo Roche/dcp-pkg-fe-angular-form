@@ -10,11 +10,12 @@ import {
 import {AbstractControl, UntypedFormControl} from "@angular/forms";
 import {debounceTime, Subject} from "rxjs";
 import {takeUntil} from "rxjs/operators";
-import * as _ from 'underscore';
+import {isEqual} from 'lodash-es';
 import {ConditionsClass} from "./Conditions.class";
 import { uiStore } from "@open-dcp/services";
 import {DataLoadingWatcherService} from "./DataLoadingWatcher.service";
 import {DcHttp} from "@open-dcp/angular-services";
+import {resolveFormGeneratorDataUrl} from "@open-dcp/form";
 
 export const LOADING_PREFIX = 'FormGeneratorDataLoading';
 
@@ -149,8 +150,7 @@ export class DataLoaderClass extends ConditionsClass implements OnInit, OnDestro
     this.dataLoadingWatcher.dataLoaded(this.formEl.Name, this.control.value);
   }
 
-  private getData(values: any) {
-    const url = this.replaceUrlValues(values);
+  private getData(url: string) {
     this.cancel$.next();
     uiStore.setLoading(`${LOADING_PREFIX}${this.formEl.Name}`);
     this.formGeneratorService.getData(url)
@@ -209,24 +209,6 @@ export class DataLoaderClass extends ConditionsClass implements OnInit, OnDestro
     return String(optionValue) === String(selected);
   }
 
-  private replaceUrlValues(values: any) {
-    let result = this.formEl.FieldSettings?.DataUrl || '';
-    Object.keys(values).forEach(key => {
-      let value = values[key];
-
-      if (typeof value === 'object' && value !== null) {
-        value = JSON.stringify(value);
-      }
-
-      if (value === null || value === undefined) {
-        value = '';
-      }
-
-      result = result.split('${' + key + '}').join(value);
-    });
-    return result;
-  }
-
   private getDataUrlKeys() {
     const found = [];          // an array to collect the strings that are found
     const rxp = /\${([^}]+)}/g;
@@ -243,17 +225,6 @@ export class DataLoaderClass extends ConditionsClass implements OnInit, OnDestro
   private getFormValue(control: AbstractControl | null | undefined) {
     const valueFromGetRaw = (control as any)?.getRawValue?.();
     return valueFromGetRaw ?? control?.value ?? {};
-  }
-
-  private getPathValue(source: any, path: string[]) {
-    let current = source;
-    for (const segment of path) {
-      if (!current || typeof current !== 'object' || !Object.prototype.hasOwnProperty.call(current, segment)) {
-        return undefined;
-      }
-      current = current[segment];
-    }
-    return current;
   }
 
   private getControlPath(): string[] {
@@ -281,109 +252,32 @@ export class DataLoaderClass extends ConditionsClass implements OnInit, OnDestro
     return segments;
   }
 
-  private resolveRelativePath(relativeKey: string, rootValue: any) {
-    const currentPath = this.getControlPath();
-    const withoutCurrentControl = currentPath.slice(0, Math.max(0, currentPath.length - 1));
-
-    let upLevels = 0;
-    let pathKey = relativeKey;
-
-    if (pathKey.startsWith('./')) {
-      pathKey = pathKey.slice(2);
-    }
-
-    while (pathKey.startsWith('../')) {
-      upLevels += 1;
-      pathKey = pathKey.slice(3);
-    }
-
-    const basePath = withoutCurrentControl.slice(0, Math.max(0, withoutCurrentControl.length - upLevels));
-    const tailPath = pathKey.split('.').filter(Boolean);
-    const fullPath = [...basePath, ...tailPath];
-
-    return {
-      value: this.getPathValue(rootValue, fullPath),
-      dependencyKey: fullPath[fullPath.length - 1] || null,
-    };
-  }
-
-  private findValueDeep(source: any, key: string): any {
-    if (!source || typeof source !== 'object') {
-      return undefined;
-    }
-
-    if (Object.prototype.hasOwnProperty.call(source, key)) {
-      return source[key];
-    }
-
-    for (const nested of Object.values(source)) {
-      if (nested && typeof nested === 'object') {
-        const found = this.findValueDeep(nested, key);
-        if (found !== undefined) {
-          return found;
-        }
-      }
-    }
-
-    return undefined;
-  }
-
-  private resolveDataKeyValue(key: string, parentValue: any, rootValue: any) {
-    if (key.startsWith('$root.')) {
-      const path = key.replace('$root.', '').split('.').filter(Boolean);
-      return {
-        value: this.getPathValue(rootValue, path),
-        dependencyKey: path[path.length - 1] || null,
-      };
-    }
-
-    if (key.startsWith('./') || key.startsWith('../')) {
-      return this.resolveRelativePath(key, rootValue);
-    }
-
-    if (parentValue && Object.prototype.hasOwnProperty.call(parentValue, key)) {
-      return {
-        value: parentValue[key],
-        dependencyKey: key,
-      };
-    }
-    if (rootValue && Object.prototype.hasOwnProperty.call(rootValue, key)) {
-      return {
-        value: rootValue[key],
-        dependencyKey: key,
-      };
-    }
-    return {
-      value: this.findValueDeep(rootValue, key),
-      dependencyKey: key,
-    };
+  private resolveDataUrlTemplate(rootValue: any) {
+    return resolveFormGeneratorDataUrl(
+      this.formEl.FieldSettings?.DataUrl || '',
+      rootValue,
+      this.getControlPath()
+    );
   }
 
   private checkForDataValue(firstTime = false) {
-    const dataKeys = this.getDataUrlKeys();
-    const parentValue = this.getFormValue(this.control.parent);
     const rootValue = this.getFormValue(this.control.root);
-    const dependencyKeys: string[] = [];
-    let values = {};
+    const resolution = this.resolveDataUrlTemplate(rootValue);
+    const values = resolution.dependencies.reduce((acc, dependency) => ({
+      ...acc,
+      [dependency.path]: dependency.value
+    }), {} as Record<string, unknown>);
+    const dependencyKeys = resolution.dependencies
+      .map(dependency => dependency.path.split('.').pop())
+      .filter((key): key is string => !!key);
 
-    dataKeys.forEach(key => {
-      const resolved = this.resolveDataKeyValue(key, parentValue, rootValue);
-      values = {
-        ...values,
-        [key]: resolved.value
-      };
-      if (resolved.dependencyKey) {
-        dependencyKeys.push(resolved.dependencyKey);
-      }
-    });
-
-    if (!firstTime && _.isEqual(values, this.lastDataValue)) {
+    if (!firstTime && isEqual(values, this.lastDataValue)) {
       return;
     }
 
     const parameterLoading = Object.keys(uiStore.getState().loading).filter(key => key.startsWith(LOADING_PREFIX)).map(key => key.replace(LOADING_PREFIX, ''));
 
-    if (dataKeys.length > 0 && parameterLoading.some(el => dependencyKeys.includes(el))) {
+    if (resolution.dependencies.length > 0 && parameterLoading.some(el => dependencyKeys.includes(el))) {
       const keys = parameterLoading.filter(el => dependencyKeys.includes(el));
       if (this.dataLoadingWatcher.watcherExist(this.formEl.Name, keys)) {
         return;
@@ -396,7 +290,7 @@ export class DataLoaderClass extends ConditionsClass implements OnInit, OnDestro
 
     this.lastDataValue = structuredClone(values);
 
-    if (Object.values(values).some(el => this.valueIsEmpty(el))) {
+    if (resolution.dependencies.some(dependency => this.valueIsEmpty(dependency.value))) {
       const controlValue = this.control.value;
       const hasDcpPlaceholder =
         (typeof controlValue === "string" && controlValue.includes("$DCP-")) ||
@@ -409,7 +303,7 @@ export class DataLoaderClass extends ConditionsClass implements OnInit, OnDestro
       return;
     }
 
-    if (Object.values(values).some((el: any) => {
+    if (resolution.dependencies.some(({value: el}) => {
       if (typeof el === "string" && el.includes("$DCP-")) {
          return true;
       }
@@ -423,7 +317,9 @@ export class DataLoaderClass extends ConditionsClass implements OnInit, OnDestro
       return;
     }
 
-    this.getData(values);
+    if (resolution.url !== null) {
+      this.getData(resolution.url);
+    }
   }
 
   private loadDataFromUrl() {

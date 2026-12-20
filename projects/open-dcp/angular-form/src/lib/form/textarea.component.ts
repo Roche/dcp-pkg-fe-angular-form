@@ -7,7 +7,7 @@ import {CdkTextareaAutosize} from '@angular/cdk/text-field';
 import {OnDestroySubject} from '@open-dcp/angular-services';
 import {takeUntil} from 'rxjs/operators';
 import {FormValidationErrorComponent} from './form-validation-error.component';
-import {TranslateModule} from '@ngx-translate/core';
+import {OdcpTranslatePipe} from '@open-dcp/angular-basic-components';
 
 /**
  * Form-layer textarea component with autosize support.
@@ -29,11 +29,11 @@ import {TranslateModule} from '@ngx-translate/core';
     MatError,
     CdkTextareaAutosize,
     FormValidationErrorComponent,
-    TranslateModule
+    OdcpTranslatePipe
   ],
   template: `
     <mat-form-field class="full-width">
-      <mat-label *ngIf="label">{{ label | translate }}</mat-label>
+      <mat-label *ngIf="label">{{ label | odcpTranslate }}</mat-label>
       <textarea
         matInput
         cdkTextareaAutosize

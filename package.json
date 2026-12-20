@@ -1,6 +1,6 @@
 {
   "name": "angular-form",
-  "version": "17.8.0",
+  "version": "17.9.0",
   "scripts": {
     "ng": "ng",
     "prepare": "husky install",
@@ -30,11 +30,11 @@
     "@open-dcp/styles": ">=0.1.27",
     "esbuild": "0.25.0",
     "http-proxy-middleware": "2.0.9",
+    "lodash-es": ">=4.17.21",
     "on-headers": "1.1.0",
     "rxjs": "^7.8.2",
     "tmp": "0.2.4",
     "tslib": "^2.3.0",
-    "underscore": "^1.13.7",
     "webpack-dev-server": "5.2.2",
     "zone.js": "~0.14.3"
   },
@@ -54,7 +54,7 @@
     "@storybook/test": "^8.6.14",
     "@types/hammerjs": "^2.0.46",
     "@types/jest": "^29.5.12",
-    "@types/underscore": "^1.13.0",
+    "@types/lodash-es": "^4.17.12",
     "brace-expansion": "^2.1.8",
     "component-emitter": "^2.0.0",
     "css-loader": "^7.1.2",

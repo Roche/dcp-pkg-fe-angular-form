@@ -1,7 +1,11 @@
+<odcp-fg-description [formEl]="formEl" [control]="copyFormControl" *ngIf="showElement">
+</odcp-fg-description>
+
 <mat-form-field [floatLabel]="'always'" class="full-width form-generator_multiselect"
   [class.has-description]="!!formEl.Description" *ngIf="showElement">
-  <mat-label>{{ formEl.Description ? '' : formEl.Label ? (formEl.Label | translate) : '' }}</mat-label>
-
+  <mat-label *ngIf="!formEl.Description && formEl.Label">
+    {{ formEl.Label | odcpTranslate }}
+  </mat-label>
 
   <mat-select [formControl]="copyFormControl"
               [compareWith]="compareOptionValues"
@@ -31,7 +35,7 @@
       </mat-form-field>
       <mat-option [value]="selectAllFields" (click)="toggleSelectAll()" *ngIf="formEl.allowMultiSelect"
         class="select-all-option">
-        <span>{{ 'FORM_GENERATOR.SELECT_ALL' | translate }}</span>
+        <span>{{ 'FORM_GENERATOR.SELECT_ALL' | odcpTranslate }}</span>
       </mat-option>
     </div>
     @for (element of groupedOptions; track element) {

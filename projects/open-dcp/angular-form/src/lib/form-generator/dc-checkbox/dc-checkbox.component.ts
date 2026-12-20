@@ -1,12 +1,13 @@
 import {Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewEncapsulation,} from '@angular/core';
 import { FormGeneratorElModel} from "../form-generator.model";
 import {AbstractControl, ReactiveFormsModule, UntypedFormControl} from "@angular/forms";
-import {TranslateModule} from "@ngx-translate/core";
+import {OdcpTranslatePipe} from "@open-dcp/angular-basic-components";
 import {MatCheckbox} from "@angular/material/checkbox";
 import {NgIf} from "@angular/common"
 import {DataLoadingWatcherService} from "../helpers/DataLoadingWatcher.service";
 import {DataLoaderClass} from "../helpers/DataLoader.class";
 import {DcHttp} from "@open-dcp/angular-services";
+import { DcFormGeneratorDescriptionComponent } from '../dc-fg-description/dc-form-generator-description.component';
 
 @Component({
   selector: 'odcp-fg-checkbox',
@@ -14,8 +15,9 @@ import {DcHttp} from "@open-dcp/angular-services";
   templateUrl: './dc-checkbox.component.html',
   styles: ``,
   imports: [
-    TranslateModule,
+    OdcpTranslatePipe,
     ReactiveFormsModule,
+    DcFormGeneratorDescriptionComponent,
     MatCheckbox,
     NgIf
   ],

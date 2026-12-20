@@ -1,54 +1,64 @@
-import {Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewEncapsulation} from '@angular/core';
+import {Component, Input, OnInit, ViewEncapsulation} from '@angular/core';
 import {FormGeneratorElModel} from "../form-generator.model";
-import {AbstractControl, UntypedFormControl} from "@angular/forms";
+import {FormControl} from "@angular/forms";
 import {DcFormGeneratorHintComponent} from "../dc-form-generator-hint/dc-form-generator-hint.component";
-import {ConditionsClass} from "../helpers/Conditions.class";
-import {NgIf} from "@angular/common";
-import {DcHttp} from "@open-dcp/angular-services";
+import {CommonModule, NgIf} from "@angular/common";
+import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { OdcpTranslatePipe } from '@open-dcp/angular-basic-components';
 
 @Component({
   selector: 'odcp-fg-description',
   standalone: true,
-  template: `
-    <h5 *ngIf="showElement" class="odcp-title">
-      {{formEl.Label}}{{ fieldRequired ? ' *' : '' }}
-    </h5>
-    <p *ngIf="showElement"  class="odcp-hint-container">
-      <odcp-form-generator-hint [description]="formEl.Description"></odcp-form-generator-hint>
-    </p>
-  `,
+  templateUrl: './dc-form-generator-description.component.html',
   styleUrls: [],
   imports: [
+    CommonModule,
     DcFormGeneratorHintComponent,
-    NgIf
+    MatSlideToggleModule,
+    NgIf,
+    OdcpTranslatePipe,
   ],
   encapsulation: ViewEncapsulation.None
 })
-export class DcFormGeneratorDescriptionComponent extends ConditionsClass implements OnInit, OnDestroy, OnChanges {
-  @Input({ required: true }) override formEl!: FormGeneratorElModel;
+export class DcFormGeneratorDescriptionComponent implements OnInit {
+  @Input({ required: true }) formEl!: FormGeneratorElModel;
 
-  @Input({ required: true }) override control!: UntypedFormControl | AbstractControl;
-
-  @Input() override parentIsVisible: boolean = true;
+  @Input() control!: FormControl;
 
   fieldRequired: boolean = false;
 
-  constructor(
-    _http: DcHttp
-  ) {
-    super(_http);
+  disabledByUser: boolean = false;
+
+  isDisabledByDefault: boolean = false;
+
+  showToogleSwitch: boolean = false;
+
+  constructor() {
   }
 
-  override ngOnInit() {
-    super.ngOnInit();
-    this.fieldRequired = this.formEl?.FieldValidations?.some(fieldValidation => fieldValidation.Type === 'Required');
+  ngOnInit() {
+    this.fieldRequired = this.formEl?.FieldValidations?.some(fieldValidation => 
+      fieldValidation.Type === 'Required'
+    );
+    if (this.formEl.FieldSettings?.IsDisabledByDefault || 
+        this.formEl.FieldSettings?.IsUserDisableable) {
+        this.showToogleSwitch = true;
+
+      if (this.formEl.FieldSettings?.IsDisabledByDefault) {
+        this.isDisabledByDefault = true;
+        this.control.disable();
+      }
+    }
   }
 
-  override ngOnDestroy() {
-    super.ngOnDestroy();
-  }
+  onToggle(e: MatSlideToggleChange) {
+    if (e.checked) {
+      this.disabledByUser = true;
+      this.control.disable();
+      return;
+    }
 
-  override ngOnChanges(changes: SimpleChanges) {
-    super.ngOnChanges(changes);
+    this.disabledByUser = false;
+    this.control.enable();
   }
 }

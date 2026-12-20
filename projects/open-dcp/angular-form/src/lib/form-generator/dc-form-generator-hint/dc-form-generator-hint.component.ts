@@ -1,5 +1,5 @@
 import {AfterViewInit, Component, ElementRef, Input, OnDestroy, Renderer2} from '@angular/core';
-import {TranslateModule} from "@ngx-translate/core";
+import {OdcpTranslatePipe} from "@open-dcp/angular-basic-components";
 import {NgIf} from "@angular/common";
 import {RemoveHost} from "@open-dcp/angular-services";
 
@@ -8,7 +8,7 @@ import {RemoveHost} from "@open-dcp/angular-services";
   standalone: true,
   template: `<span class="odcp-hint" *ngIf="description" [innerHTML]="description"></span>`,
   imports: [
-    TranslateModule,
+    OdcpTranslatePipe,
     NgIf
   ],
   styleUrls: []

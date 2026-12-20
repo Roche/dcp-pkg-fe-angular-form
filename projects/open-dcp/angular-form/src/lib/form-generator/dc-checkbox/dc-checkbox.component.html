@@ -1,3 +1,5 @@
-<mat-checkbox color="primary"
-              *ngIf="showElement"
-              [formControl]="formControl">{{ formEl.Label ? (formEl.Label | translate) : '' }}</mat-checkbox>
+<odcp-fg-description [formEl]="formEl" [control]="formControl" *ngIf="showElement">
+</odcp-fg-description>
+<mat-checkbox color="primary" *ngIf="showElement" [formControl]="formControl">
+  {{ formEl.Label ? (formEl.Label | odcpTranslate) : '' }}
+</mat-checkbox>

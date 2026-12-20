@@ -1,5 +1,12 @@
-<mat-form-field class="full-width" [class.has-description]="!!formEl.Description" *ngIf="showElement">
-  <mat-label>{{ formEl.Description ? '' : formEl.Label ? (formEl.Label | translate) : '' }}</mat-label>
+<odcp-fg-description [formEl]="formEl" [control]="formulaCtrl" *ngIf="showElement">
+</odcp-fg-description>
+
+<mat-form-field class="full-width" 
+                [class.has-description]="!!formEl.Description" 
+                *ngIf="showElement">
+  <mat-label *ngIf="!formEl.Description && formEl.Label">
+    {{ formEl.Label | odcpTranslate }}
+  </mat-label>
   <mat-chip-grid #chipList class="multistring_chips-grid">
 
     <mat-chip-row
@@ -14,7 +21,7 @@
       </button>
     </mat-chip-row>
 
-    <input [placeholder]="'Enter text and press Enter' | translate"
+    <input [placeholder]="'Enter text and press Enter' | odcpTranslate"
            #formulaInput
            matInput
            [formControl]="formulaCtrl"

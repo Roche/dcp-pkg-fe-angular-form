@@ -12,6 +12,8 @@ export interface FormGeneratorElModel  {
     StepSize?: number;
     IsRepeatable?: boolean;
     IsReadOnly?: boolean;
+    IsUserDisableable?: boolean;
+    IsDisabledByDefault?: boolean;
   } | null;
   ConditionGroups?: ConditionGroup[];
   allowMultiSelect?: boolean;

@@ -1,7 +1,7 @@
 import {Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormControl, ReactiveFormsModule, Validators} from '@angular/forms';
-import {MatError, MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatError, MatFormField, MatLabel, MatSuffix} from '@angular/material/form-field';
 import {MatChipListbox, MatChipRemove, MatChipRow} from '@angular/material/chips';
 import {MatIcon} from '@angular/material/icon';
 import {MatIconButton} from '@angular/material/button';
@@ -11,8 +11,8 @@ import {debounceTime, distinctUntilChanged, takeUntil} from 'rxjs/operators';
 import {OnDestroySubject} from '@open-dcp/angular-services';
 import {FieldOptionModel, GroupResult} from '../form-generator/form-generator.model';
 import {FormValidationErrorComponent} from './form-validation-error.component';
-import {TranslateModule} from '@ngx-translate/core';
-import * as _ from 'underscore';
+import {OdcpTranslatePipe} from '@open-dcp/angular-basic-components';
+import {isEqual} from 'lodash-es';
 
 /**
  * Form-layer searchable multi-select component.
@@ -30,6 +30,7 @@ import * as _ from 'underscore';
     ReactiveFormsModule,
     MatFormField,
     MatLabel,
+    MatSuffix,
     MatSelect,
     MatSelectTrigger,
     MatOption,
@@ -42,11 +43,11 @@ import * as _ from 'underscore';
     MatChipRemove,
     MatError,
     FormValidationErrorComponent,
-    TranslateModule
+    OdcpTranslatePipe
   ],
   template: `
     <mat-form-field class="full-width">
-      <mat-label *ngIf="label">{{ label | translate }}</mat-label>
+      <mat-label *ngIf="label">{{ label | odcpTranslate }}</mat-label>
       <mat-select
         [formControl]="uiControl"
         [compareWith]="compareOptionValues"
@@ -95,6 +96,7 @@ import * as _ from 'underscore';
       <button *ngIf="hasValue && !isRequired"
               matSuffix
               mat-icon-button
+              class="odcp-multi-select_clear"
               aria-label="Clear selection"
               (click)="clearSelection($event)">
         <mat-icon>close</mat-icon>
@@ -134,7 +136,7 @@ export class MultiSelectComponent extends OnDestroySubject implements OnInit, On
    * Deep-equal comparator so object option values can be bound directly to `mat-select`.
    */
   compareOptionValues = (a: any, b: any): boolean => a === b || (
-    a !== null && b !== null && typeof a === 'object' && typeof b === 'object' && _.isEqual(a, b)
+    a !== null && b !== null && typeof a === 'object' && typeof b === 'object' && isEqual(a, b)
   );
 
   get hasValue(): boolean {

@@ -4,12 +4,13 @@ import {AbstractControl, ReactiveFormsModule, UntypedFormControl} from "@angular
 import {takeUntil} from "rxjs/operators";
 import {DcFormGeneratorErrorComponent} from "../dc-form-generator-error/dc-form-generator-error.component";
 import {MatError, MatFormField, MatLabel} from "@angular/material/form-field";
-import {TranslateModule} from "@ngx-translate/core";
+import {OdcpTranslatePipe} from "@open-dcp/angular-basic-components";
 import {MatInput} from "@angular/material/input";
 import {NgIf} from "@angular/common";
 import {DataLoaderClass} from "../helpers/DataLoader.class";
 import {DataLoadingWatcherService} from "../helpers/DataLoadingWatcher.service";
 import {DcHttp} from "@open-dcp/angular-services";
+import { DcFormGeneratorDescriptionComponent } from '../dc-fg-description/dc-form-generator-description.component';
 
 @Component({
   selector: 'odcp-fg-numeric-input',
@@ -18,10 +19,11 @@ import {DcHttp} from "@open-dcp/angular-services";
   styleUrls: [],
   imports: [
     DcFormGeneratorErrorComponent,
+    DcFormGeneratorDescriptionComponent,
     ReactiveFormsModule,
     MatLabel,
     MatFormField,
-    TranslateModule,
+    OdcpTranslatePipe,
     MatInput,
     MatError,
     NgIf

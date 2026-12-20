@@ -2,7 +2,7 @@ import {Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewEncap
 import { FormGeneratorElModel} from "../form-generator.model";
 import {AbstractControl, ReactiveFormsModule, UntypedFormControl} from "@angular/forms";
 import {MatError, MatFormField, MatLabel} from "@angular/material/form-field";
-import {TranslateModule} from "@ngx-translate/core";
+import {OdcpTranslatePipe} from "@open-dcp/angular-basic-components";
 import {MatInput} from "@angular/material/input";
 import {DcFormGeneratorErrorComponent} from "../dc-form-generator-error/dc-form-generator-error.component";
 import {CdkTextareaAutosize} from "@angular/cdk/text-field";
@@ -10,6 +10,7 @@ import {NgIf} from "@angular/common";
 import {DataLoaderClass} from "../helpers/DataLoader.class";
 import {DataLoadingWatcherService} from "../helpers/DataLoadingWatcher.service";
 import {DcHttp} from "@open-dcp/angular-services";
+import { DcFormGeneratorDescriptionComponent } from '../dc-fg-description/dc-form-generator-description.component';
 
 @Component({
   selector: 'odcp-fg-textarea',
@@ -18,11 +19,12 @@ import {DcHttp} from "@open-dcp/angular-services";
   styleUrls: [],
   imports: [
     MatFormField,
-    TranslateModule,
+    OdcpTranslatePipe,
     MatLabel,
     MatInput,
     ReactiveFormsModule,
     DcFormGeneratorErrorComponent,
+    DcFormGeneratorDescriptionComponent,
     MatError,
     CdkTextareaAutosize,
     NgIf

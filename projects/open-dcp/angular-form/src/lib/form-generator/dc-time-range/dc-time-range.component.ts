@@ -2,7 +2,9 @@ import {AsyncPipe, NgIf} from "@angular/common";
 import {
   Component,
   CUSTOM_ELEMENTS_SCHEMA,
+  inject,
   Input,
+  NgZone,
   OnChanges,
   OnDestroy,
   OnInit, SimpleChanges,
@@ -10,7 +12,7 @@ import {
 } from '@angular/core';
 import { AbstractControl, ReactiveFormsModule, UntypedFormControl } from "@angular/forms";
 import { MatInput, MatLabel } from "@angular/material/input";
-import { TranslateModule } from '@ngx-translate/core';
+import {OdcpTranslatePipe} from '@open-dcp/angular-basic-components';
 import { uiStore } from '@open-dcp/services';
 import { BehaviorSubject, takeUntil } from "rxjs";
 import moment from 'moment';
@@ -30,7 +32,7 @@ import {DcHttp} from "@open-dcp/angular-services";
   imports: [
     DcFormGeneratorErrorComponent,
     AsyncPipe,
-    TranslateModule,
+    OdcpTranslatePipe,
     ReactiveFormsModule,
     MatInput,
     MatLabel,
@@ -43,6 +45,9 @@ import {DcHttp} from "@open-dcp/angular-services";
   encapsulation: ViewEncapsulation.None
 })
 export class DcTimeRangeComponent extends DataLoaderClass implements OnInit, OnDestroy, OnChanges {
+  // uiStore notifies outside Angular's zone; run the updates inside it so the UI detects them.
+  private readonly ngZone = inject(NgZone);
+
 
   @Input({ required: true }) override formEl!: FormGeneratorElModel;
 
@@ -78,9 +83,11 @@ export class DcTimeRangeComponent extends DataLoaderClass implements OnInit, OnD
   override ngOnInit() {
     super.ngOnInit();
     this.uiUnsubscribe = uiStore.subscribe(state => {
-      this.timeZoneBs$.next(state.site.timeZone || '');
-      this.isLoadingBs$.next(Object.keys(state.loading).length > 0);
-      this.languageBs$.next(state.language);
+      this.ngZone.run(() => {
+        this.timeZoneBs$.next(state.site.timeZone || '');
+        this.isLoadingBs$.next(Object.keys(state.loading).length > 0);
+        this.languageBs$.next(state.language);
+      });
     });
 
     this.control.valueChanges

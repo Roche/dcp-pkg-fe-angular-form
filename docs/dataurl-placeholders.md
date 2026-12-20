@@ -1,9 +1,11 @@
 # DataUrl Placeholder Resolution
 
-This document describes how `DataUrl` placeholders are resolved in the form generator loaders.
+This document describes how `DataUrl` placeholders are resolved by the Angular and Vue form generators.
 
 Applies to:
-- `projects/open-dcp/angular-form/src/lib/form-generator/helpers/DataLoader.class.ts`
+- `@open-dcp/form`'s shared `resolveFormGeneratorDataUrl` helper,
+- `projects/open-dcp/angular-form/src/lib/form-generator/helpers/DataLoader.class.ts`,
+- `vue-form/src/components/form-generator/FormGeneratorNode.vue`.
 
 ## Supported Placeholder Standards
 
@@ -20,6 +22,7 @@ ${complaint_health_e2e|178}
   1. looks in current parent group,
   2. then in root form object,
   3. then deep-searches nested objects by key.
+- Dotted field paths are also accepted, with lookup starting from the closest matching ancestor and then the root.
 
 ### 2) Relative key (`./`)
 
@@ -27,8 +30,8 @@ ${complaint_health_e2e|178}
 ${./commercial_deviations_health_e2e|189}
 ```
 
-- Relative to the current control key space.
-- Behaves as an alias of flat key lookup (`${./key}` equals `${key}`).
+- Resolves a field relative to the current field's parent group.
+- For a field inside a repeatable array, the current row index is part of the path.
 
 ### 3) Relative traversal (`../`)
 
@@ -37,7 +40,7 @@ ${../commercial_deviations_group_e2e|187.commercial_deviations_health_e2e|189}
 ${../../../global_target|99}
 ```
 
-- `../` goes one level up from the current control context.
+- `../` goes one group level up from the current field's parent context.
 - You can chain it (`../../`, `../../../`, ...).
 
 ### 4) Root path (`$root.`)
@@ -58,12 +61,14 @@ ${$root.complaints_group_e2e|170.complaint_health_e2e|178}
 ## Resolution Notes
 
 - Placeholder keys are trimmed before resolution.
-- Missing/null/undefined values are converted to empty string in final URL substitution.
-- Data loading listens to root form changes, so cross-group dependencies can trigger refresh.
+- Missing/null/undefined values substitute as empty strings, but loading is deferred until all placeholders have non-empty values.
+- Option loading waits until every placeholder has a non-empty value; `$DCP-*` values also defer loading.
+- Both generators reload options when a resolved URL dependency changes, including dependencies absent from `ConditionGroups`.
+- Angular preserves its existing raw string/JSON substitution; Vue preserves its existing URI-encoding behavior.
 - For new configurations, prefer `$root.` paths when names may repeat across groups.
 
 ## Tests
 
 Behavior is covered by:
 - `projects/open-dcp/angular-form/src/lib/form-generator/helpers/DataUrlPlaceholders.spec.ts`
-
+- `../../form/src/__tests__/FormGeneratorDataUrl.test.ts`

@@ -16,8 +16,6 @@ import {
   requiredValidation,
   validation
 } from './field-story-helpers';
-import { create } from 'underscore';
-
 enum DemoFieldTypeEnum {
   ModuleComment = 100
 }

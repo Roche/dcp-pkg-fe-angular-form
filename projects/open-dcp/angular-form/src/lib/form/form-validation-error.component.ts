@@ -1,7 +1,8 @@
 import {Component, Input} from '@angular/core';
 import {AbstractControl, FormControl, ReactiveFormsModule} from '@angular/forms';
 import {NgIf} from '@angular/common';
-import {TranslateModule, TranslateService} from '@ngx-translate/core';
+import {TranslateService} from '@ngx-translate/core';
+import {OdcpTranslatePipe} from '@open-dcp/angular-basic-components';
 
 const VALIDATION_TRANSLATIONS = {
   en: {
@@ -41,10 +42,10 @@ const VALIDATION_TRANSLATIONS = {
 @Component({
   selector: 'odcp-form-validation-error',
   standalone: true,
-  imports: [NgIf, TranslateModule, ReactiveFormsModule],
+  imports: [NgIf, OdcpTranslatePipe, ReactiveFormsModule],
   template: `
     <ng-container *ngIf="control?.errors && (control?.touched || control?.dirty)">
-      <div [innerHTML]="translationPrefix + '.' + getErrorKey(control.errors) | translate: control.errors"></div>
+      <div [innerHTML]="translationPrefix + '.' + getErrorKey(control.errors) | odcpTranslate: (control.errors ?? undefined)"></div>
     </ng-container>
   `,
   styles: ``
